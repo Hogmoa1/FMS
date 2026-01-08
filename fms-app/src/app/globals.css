@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafafa;
+  --foreground: #171717;
+  --primary: #10b981;
+  --terra-sidebar: #2d2d2d;
+  --terra-sidebar-hover: #3d3d3d;
+}
+
+body {
+  background-color: #2d2d2d;
+  /* Default to dark sidebar color to avoid white flashes */
+  color: #ffffff;
+  font-family: "Outfit", "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Hardcoded utility classes for maximum reliability */
+.terra-map-overlay {
+  position: absolute !important;
+  z-index: 1000 !important;
+}
+
+.bg-terra-sidebar {
+  background-color: #2d2d2d !important;
+}
+
+.bg-terra-item {
+  background-color: #3d3d3d !important;
+}
+
+.text-brand-emerald {
+  color: #10b981 !important;
+}
+
+.bg-brand-emerald {
+  background-color: #10b981 !important;
+}
+
+/* Glassmorphism */
+.glass-dark {
+  background: rgba(30, 30, 30, 0.7) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+}
+
+/* Leaflet Interactivity */
+.leaflet-interactive {
+  cursor: pointer !important;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+/* Leaflet Overrides */
+.leaflet-container {
+  font-family: inherit;
+  background-color: #1a1a1a;
+}
+
+.leaflet-control-container .leaflet-top.leaflet-left,
+.leaflet-control-container .leaflet-top.leaflet-right,
+.leaflet-control-container .leaflet-bottom.leaflet-left,
+.leaflet-control-container .leaflet-bottom.leaflet-right {
+  display: none !important;
+}

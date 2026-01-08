@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Farm {
+  id          String   @id @default(uuid())
+  name        String
+  lfbIs       String?  // Land- und forstwirtschaftliche Betriebsnummer
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  fields      Field[]
+}
+
+model Field {
+  id          String   @id @default(uuid())
+  name        String   // Feldstücksbezeichnung / Schlagname
+  size        Float    // Hectares
+  feldstueckNummer String? // Administrative ID
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id])
+  geometry    String?  // GeoJSON string
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cropYears   CropYear[]
+}
+
+model CropYear {
+  id          String   @id @default(uuid())
+  year        Int
+  fieldId     String
+  field       Field    @relation(fields: [fieldId], references: [id])
+  mainCrop    String   // Kultur
+  catchCrop   String?  // Zwischenfrucht
+  variety     String?  // Sorte
+  yield       Float?   // Ertrag
+  harvestDate DateTime?
+  ops         Operation[]
+}
+
+model Operation {
+  id          String   @id @default(uuid())
+  date        DateTime
+  type        String   // FERTILIZATION, PROTECTION, SOWING, HARVEST, TILLAGE
+  description String?
+  cropYearId  String
+  cropYear    CropYear @relation(fields: [cropYearId], references: [id])
+  
+  // Details for specific types
+  product     String?  // Fertilizer or pesticide name
+  amount      Float?   // Amount per hectare or total? Usually amount/ha or total amount
+  customNotes String?
+}
