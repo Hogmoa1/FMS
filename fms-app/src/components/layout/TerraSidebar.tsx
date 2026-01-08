@@ -7,9 +7,11 @@ interface SidebarProps {
     title: string;
     children: React.ReactNode;
     footer?: React.ReactNode;
+    activeCategory?: 'fields' | 'measures' | 'planning';
+    onCategoryChange?: (category: 'fields' | 'measures' | 'planning') => void;
 }
 
-export default function TerraSidebar({ title, children, footer }: SidebarProps) {
+export default function TerraSidebar({ title, children, footer, activeCategory = 'fields', onCategoryChange }: SidebarProps) {
     const pathname = usePathname();
 
     return (
@@ -27,13 +29,37 @@ export default function TerraSidebar({ title, children, footer }: SidebarProps) 
             </div>
 
             {/* Sidebar Title / Action Header */}
-            <div className="px-8 py-4 flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">{title}</h2>
-                <button className="text-gray-500 hover:text-white transition-colors">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4.5h18M6.75 9.5h10.5M10.5 14.5h3.5" />
-                    </svg>
-                </button>
+            <div className="px-8 py-4">
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-300">{title}</h2>
+                    <button className="text-gray-400 hover:text-white transition-colors">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4.5h18M6.75 9.5h10.5M10.5 14.5h3.5" />
+                        </svg>
+                    </button>
+                </div>
+
+                {/* Category Switcher */}
+                <div className="flex p-1 bg-white/5 rounded-xl border border-white/5 mb-4">
+                    <button
+                        onClick={() => onCategoryChange?.('fields')}
+                        className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${activeCategory === 'fields' ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        Felder
+                    </button>
+                    <button
+                        onClick={() => onCategoryChange?.('measures')}
+                        className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${activeCategory === 'measures' ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        Daten
+                    </button>
+                    <button
+                        onClick={() => onCategoryChange?.('planning')}
+                        className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${activeCategory === 'planning' ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        Planung
+                    </button>
+                </div>
             </div>
 
             {/* Main Content */}
@@ -74,16 +100,16 @@ export function SidebarItem({
         >
             <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${active ? 'bg-white/20' : 'bg-white/5'}`}>
                 {shape || (
-                    <svg className={`w-8 h-8 ${active ? 'text-white' : 'text-gray-500'}`} fill="currentColor" viewBox="0 0 24 24">
+                    <svg className={`w-8 h-8 ${active ? 'text-white' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                     </svg>
                 )}
             </div>
             <div className="flex-1 min-w-0">
                 <h3 className="font-bold truncate leading-none mb-1">{name}</h3>
-                <p className={`text-xs font-medium opacity-60`}>{subtitle}</p>
+                <p className={`text-xs font-medium ${active ? 'text-white/80' : 'text-gray-300'}`}>{subtitle}</p>
             </div>
-            <button className={`${active ? 'text-white' : 'text-gray-500'} opacity-0 group-hover:opacity-100 transition-opacity`}>
+            <button className={`${active ? 'text-white' : 'text-gray-300'} opacity-0 group-hover:opacity-100 transition-opacity`}>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>

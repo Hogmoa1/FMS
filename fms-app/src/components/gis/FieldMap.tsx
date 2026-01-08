@@ -5,19 +5,21 @@ import { MapContainer, TileLayer, GeoJSON, useMap, useMapEvents, Pane } from 're
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { fetchWfsFeatures } from '@/app/actions/gis';
+import { detectArea } from '@/lib/gis';
 
 // Fix for default icons in Leaflet
 import 'leaflet-defaulticon-compatibility';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 
 interface FieldMapProps {
-  onSelectField?: (field: { geometry: string, size: number, name?: string }) => void;
+  onSelectField?: (field: { id: string, geometry: string, size: number, name?: string }) => void;
   featureCollection?: any;
   initialCenter?: { lat: number; lng: number } | null;
   drawing?: boolean;
+  selectedFieldId?: string | null;
 }
 
-export default function FieldMap({ onSelectField, featureCollection, initialCenter, drawing }: FieldMapProps) {
+export default function FieldMap({ onSelectField, featureCollection, initialCenter, drawing, selectedFieldId }: FieldMapProps) {
   const [position] = useState<[number, number]>([48.3069, 14.2858]);
   const [features, setFeatures] = useState<any>(featureCollection || null);
   const [status, setStatus] = useState<{ loading: boolean, error?: string }>({ loading: false });
@@ -64,24 +66,25 @@ export default function FieldMap({ onSelectField, featureCollection, initialCent
 
   const handleFeatureClick = (feature: any, layer: L.Layer) => {
     if (selectedFeature?.layer && selectedFeature.layer instanceof L.Path) {
-      selectedFeature.layer.setStyle({ color: '#fff', fillOpacity: 0.1, weight: 1.5 });
+      selectedFeature.layer.setStyle({ color: '#fff', fillOpacity: 0.1, weight: 3 });
     }
 
     if (layer instanceof L.Path) {
       layer.setStyle({
         color: '#f59e0b', // TerraZo Orange
-        weight: 3,
+        weight: 5,
         fillOpacity: 0.3,
         fillColor: '#f59e0b'
       });
     }
 
-    const size = feature.properties?.GESAMT_FLAECHE || feature.properties?.SHAPE_Area / 10000 || 0;
-    const name = feature.properties?.SCHLAG_NAME || "";
+    const size = detectArea(feature.properties, feature.geometry);
+    const name = feature.properties?.SCHLAG_NAME || feature.properties?.name || "";
 
     setSelectedFeature({ feature, layer, size, name });
     if (onSelectField) {
       onSelectField({
+        id: feature.id || feature.properties?.id,
         geometry: JSON.stringify(feature.geometry),
         size,
         name
@@ -159,13 +162,23 @@ export default function FieldMap({ onSelectField, featureCollection, initialCent
               data={features}
               style={() => ({
                 color: '#fff',
-                weight: 1.5,
+                weight: 3,
                 opacity: 0.7,
                 fillColor: '#fff',
                 fillOpacity: 0.15,
                 interactive: true
               })}
               onEachFeature={(feature, layer) => {
+                const size = detectArea(feature.properties, feature.geometry);
+
+                if (size > 0) {
+                  layer.bindTooltip(`${size.toFixed(2)} ha`, {
+                    permanent: true,
+                    direction: 'center',
+                    className: 'field-area-tooltip'
+                  });
+                }
+
                 layer.on({
                   mousedown: (e) => {
                     L.DomEvent.stopPropagation(e);
@@ -177,13 +190,13 @@ export default function FieldMap({ onSelectField, featureCollection, initialCent
                   },
                   mouseover: (e) => {
                     if (layer instanceof L.Path) {
-                      layer.setStyle({ fillOpacity: 0.3, weight: 3 });
+                      layer.setStyle({ fillOpacity: 0.3, weight: 5 });
                       (layer as any).bringToFront();
                     }
                   },
                   mouseout: (e) => {
                     if (layer instanceof L.Path && selectedFeature?.feature?.id !== feature.id) {
-                      layer.setStyle({ fillOpacity: 0.15, weight: 1.5 });
+                      layer.setStyle({ fillOpacity: 0.15, weight: 3 });
                     }
                   }
                 });
@@ -195,6 +208,7 @@ export default function FieldMap({ onSelectField, featureCollection, initialCent
         <MapInitializer onReady={loadFields} />
         <MapEventsHandler onMoveEnd={debouncedLoadFields} />
         <MapCenterHandler initialCenter={initialCenter} />
+        <MapSelectionHandler selectedFieldId={selectedFieldId} features={features} />
       </MapContainer>
 
       {/* Mini loading indicator */}
@@ -229,5 +243,24 @@ function MapCenterHandler({ initialCenter }: { initialCenter?: { lat: number; ln
       map.setView([initialCenter.lat, initialCenter.lng], 16, { animate: true });
     }
   }, [map, initialCenter]);
+  return null;
+}
+
+function MapSelectionHandler({ selectedFieldId, features }: { selectedFieldId?: string | null, features: any }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!selectedFieldId || !features || !features.features) return;
+
+    const feature = features.features.find((f: any) => (f.id || f.properties?.id) === selectedFieldId);
+    if (feature && feature.geometry) {
+      const geoJsonLayer = L.geoJSON(feature);
+      const bounds = geoJsonLayer.getBounds();
+      if (bounds.isValid()) {
+        map.flyToBounds(bounds, { padding: [50, 50], duration: 1.5 });
+      }
+    }
+  }, [selectedFieldId, features, map]);
+
   return null;
 }

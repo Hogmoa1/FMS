@@ -68,6 +68,23 @@ body {
 }
 
 /* Leaflet Overrides */
+/* Leaflet Tooltip for Field Areas */
+.field-area-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: white !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.5) !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+}
+
+.field-area-tooltip::before {
+  display: none !important;
+}
+
 .leaflet-container {
   font-family: inherit;
   background-color: #1a1a1a;

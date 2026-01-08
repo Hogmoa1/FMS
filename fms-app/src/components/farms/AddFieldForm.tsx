@@ -20,6 +20,8 @@ interface ImportedField {
     geometry: any;
 }
 
+import { detectArea } from '@/lib/gis';
+
 export default function AddFieldForm({ farmId, farmAddress }: AddFieldFormProps) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
@@ -56,12 +58,17 @@ export default function AddFieldForm({ farmId, farmAddress }: AddFieldFormProps)
             const collection = Array.isArray(geojson) ? geojson[0] : geojson;
 
             if (collection.type === 'FeatureCollection') {
-                const fields = collection.features.map((f: any, index: number) => ({
-                    id: Math.random().toString(36).substr(2, 9),
-                    name: f.properties?.name || f.properties?.SCHLAG_NAME || `Importiertes Feld ${index + 1}`,
-                    size: f.properties?.size || f.properties?.GESAMT_FLAECHE || 0,
-                    geometry: f.geometry
-                }));
+                const fields = collection.features.map((f: any, index: number) => {
+                    const props = f.properties || {};
+                    const size = detectArea(props, f.geometry);
+
+                    return {
+                        id: Math.random().toString(36).substr(2, 9),
+                        name: props.name || props.SCHLAG_NAME || props.NAME || `Importiertes Feld ${index + 1}`,
+                        size: size,
+                        geometry: f.geometry
+                    };
+                });
                 setImportedFields(fields);
                 setIsReviewing(true);
             }

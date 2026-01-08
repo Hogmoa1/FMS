@@ -5,10 +5,11 @@ import { ComponentProps } from 'react';
 
 // Define the props type to match FieldMap
 interface FieldMapProps {
-    onSelectField?: (field: { geometry: string, size: number, name?: string }) => void;
+    onSelectField?: (field: { id: string, geometry: string, size: number, name?: string }) => void;
     featureCollection?: any;
     initialCenter?: { lat: number; lng: number } | null;
     drawing?: boolean;
+    selectedFieldId?: string | null;
 }
 
 

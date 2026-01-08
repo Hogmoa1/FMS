@@ -40,19 +40,32 @@ model CropYear {
   variety     String?  // Sorte
   yield       Float?   // Ertrag
   harvestDate DateTime?
+  n_saldo_effect Float? // N-Saldo Effekt für das Folgejahr (z.B. Soja +30)
   ops         Operation[]
 }
 
 model Operation {
   id          String   @id @default(uuid())
   date        DateTime
-  type        String   // FERTILIZATION, PROTECTION, SOWING, HARVEST, TILLAGE
+  type        String   // FERTILIZATION, PROTECTION, SOWING, HARVEST, TILLAGE, MULCHING
   description String?
   cropYearId  String
   cropYear    CropYear @relation(fields: [cropYearId], references: [id])
   
-  // Details for specific types
-  product     String?  // Fertilizer or pesticide name
-  amount      Float?   // Amount per hectare or total? Usually amount/ha or total amount
-  customNotes String?
+  // Product Details
+  product     String?  // Düngername, Spritzmittel, Sorte etc.
+  amount      Float?   // Menge pro Hektar
+  unit        String?  // kg/ha, l/ha, m3/ha
+  
+  // Nutrient Details (kg/ha equivalent calculation base)
+  n_total     Float?   
+  n_available Float?   // Wirksamer Stickstoff (für Wirtschaftsdünger)
+  p2o5        Float?
+  k2o         Float?
+  
+  // Media & Documentation
+  images      String?  // JSON string für Bild-Metadaten
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
