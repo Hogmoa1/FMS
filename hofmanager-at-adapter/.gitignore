@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Ausgabeartefakte der Demo (M6)
+out/
+*.gpkg
+*.sqlite
+
+# Niemals einchecken: echte Betriebs-/Kundendaten (PLAN.md §5)
+private/
+*_echt.*
+*_real.*

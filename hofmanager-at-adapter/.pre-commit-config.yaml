@@ -1,0 +1,31 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: kein-personenbezug
+        name: kein Personenbezug im Repo (PLAN.md §5)
+        entry: python scripts/check_no_personal_data.py
+        language: system
+        pass_filenames: false
+
+      - id: quellen-konsistenz
+        name: jede Glossar-Quelle ist in docs/quellen.md registriert
+        entry: python -m pytest tests/test_glossar.py -q
+        language: system
+        pass_filenames: false

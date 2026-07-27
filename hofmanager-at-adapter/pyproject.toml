@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hofmanager-at-adapter"
+version = "0.1.0"
+description = "Andockbarer Österreich-Adapter für ein bestehendes Farm-Management-System (Prototyp)"
+readme = "README.md"
+# ANNAHME: PLAN.md §3 nennt Python 3.12. Der Entwicklungscontainer stellt 3.11 bereit.
+# Untergrenze daher 3.11; es werden keine 3.12-only-Features verwendet.
+requires-python = ">=3.11"
+license = { text = "UNLICENSED" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+  "pre-commit>=3.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.coverage.run]
+source = ["src"]
