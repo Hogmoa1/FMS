@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetische Testdaten. Keine echten Betriebsdaten (PLAN.md §5).
+     ABSICHTLICH FEHLERHAFT. Erwartete Befunde:
+       FS 1 : Flaechensumme weicht ab, Netto ueber Brutto, doppelte Schlagnummer
+       FS 2 : Aussenring nicht geschlossen
+       FS 3 : sich selbst schneidendes Polygon
+     Der Parser muss die Datei lesen koennen; das Melden ist Sache der Pruefung. -->
+<feldstuecksliste datum="2026-01-15T08:00:00" xmlns="http://feldstuecksliste.gsc.services.ama.at/2016/">
+  <hauptbetriebsnummer>9000001</hauptbetriebsnummer>
+  <bbknummer>4090</bbknummer>
+  <foerderart>MFA2026</foerderart>
+  <feldstuecke>
+    <feldstueck lfdnr="1">
+      <nummer>1</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>TESTACKER FEHLERHAFT</bezeichnung>
+      <nutzungsart>
+        <code>A</code>
+        <bezeichnung>ACKERLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>1.0000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">500000.00 300000.00 500100.00 300000.00 500100.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.2000</flaeche_brutto>
+          <flaeche_netto>1.3000</flaeche_netto>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">500000.00 300000.00 500120.00 300000.00 500120.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+        <schlag lfdnr="2">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>0.1000</flaeche_brutto>
+          <flaeche_netto>0.1000</flaeche_netto>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">500200.00 300000.00 500210.00 300000.00 500210.00 300100.00 500200.00 300100.00 500200.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+    <feldstueck lfdnr="2">
+      <nummer>2</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>OFFENER RING</bezeichnung>
+      <nutzungsart>
+        <code>A</code>
+        <bezeichnung>ACKERLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>1.0000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">501000.00 300000.00 501100.00 300000.00 501100.00 300100.00 501000.00 300100.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.0000</flaeche_brutto>
+          <flaeche_netto>1.0000</flaeche_netto>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">501000.00 300000.00 501100.00 300000.00 501100.00 300100.00 501000.00 300100.00 501000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+    <feldstueck lfdnr="3">
+      <nummer>3</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>SICH SELBST SCHNEIDEND</bezeichnung>
+      <nutzungsart>
+        <code>A</code>
+        <bezeichnung>ACKERLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>0.5000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">502000.00 300000.00 502100.00 300100.00 502100.00 300000.00 502000.00 300100.00 502000.00 300000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>0.5000</flaeche_brutto>
+          <flaeche_netto>0.5000</flaeche_netto>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">502000.00 300000.00 502100.00 300100.00 502100.00 300000.00 502000.00 300100.00 502000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+  </feldstuecke>
+</feldstuecksliste>

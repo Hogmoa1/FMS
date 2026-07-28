@@ -52,12 +52,25 @@ AUSNAHMEN = {
     "tests/test_no_personal_data.py",
 }
 
+# Frei erfundene Betriebsnummern der Fixtures. Bewusst als geschlossene Liste geführt und
+# nicht als Zahlenbereich: Jede andere siebenstellige Zahl neben dem Wort „Betriebsnummer"
+# soll weiterhin anschlagen. Wer eine Fixture ergänzt, trägt die Nummer hier ein — dieser
+# Eintrag ist die bewusste Erklärung „das ist erfunden", und genau die soll Arbeit machen.
+SYNTHETISCHE_BETRIEBSNUMMERN = {"9000001", "9000002"}
+
 
 class Muster:
     def __init__(self, name: str, regex: str, hinweis: str) -> None:
         self.name = name
         self.regex = re.compile(regex)
         self.hinweis = hinweis
+
+    def ist_zugelassen(self, fund: str) -> bool:
+        """True, wenn der Treffer nachweislich synthetisch ist."""
+        if self.name != "LFBIS-Betriebsnummer":
+            return False
+        ziffern = re.search(r"\d{7}", fund)
+        return bool(ziffern) and ziffern.group(0) in SYNTHETISCHE_BETRIEBSNUMMERN
 
 
 MUSTER = [
@@ -117,7 +130,7 @@ def pruefe(wurzel: Path) -> list[str]:
         for nr, zeile in enumerate(inhalt.splitlines(), start=1):
             for muster in MUSTER:
                 fund = muster.regex.search(zeile)
-                if fund:
+                if fund and not muster.ist_zugelassen(fund.group(0)):
                     treffer.append(
                         f"{rel}:{nr}: {muster.name} — {muster.hinweis} ({fund.group(0)!r})"
                     )

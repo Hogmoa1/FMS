@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetische Testdaten. Keine echten Betriebsdaten (PLAN.md §5).
+     Simuliert ein kuenftiges Antragsjahr: angehobener Namensraum (.../2027/)
+     und unbekannte Elemente auf allen drei Ebenen. Der Import muss weiterlaufen
+     und die unbekannten Elemente erhalten, nicht verwerfen. -->
+<feldstuecksliste datum="2027-01-15T08:00:00" xmlns="http://feldstuecksliste.gsc.services.ama.at/2027/">
+  <hauptbetriebsnummer>9000001</hauptbetriebsnummer>
+  <bbknummer>4090</bbknummer>
+  <foerderart>MFA2027</foerderart>
+  <antragsjahr_neu>2027</antragsjahr_neu>
+  <feldstuecke>
+    <feldstueck lfdnr="1">
+      <nummer>1</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>TESTACKER EINS</bezeichnung>
+      <nutzungsart>
+        <code>A</code>
+        <bezeichnung>ACKERLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>1.0000</flaeche>
+      <kz_neue_referenz_jn>J</kz_neue_referenz_jn>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">500000.00 300000.00 500100.00 300000.00 500100.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.0000</flaeche_brutto>
+          <flaeche_netto>1.0000</flaeche_netto>
+          <neue_massnahme_2027>
+            <code>XY9</code>
+            <bezeichnung>ERFUNDENE FOLGEJAHRESMASSNAHME</bezeichnung>
+          </neue_massnahme_2027>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">500000.00 300000.00 500100.00 300000.00 500100.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+  </feldstuecke>
+</feldstuecksliste>

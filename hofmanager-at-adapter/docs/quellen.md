@@ -11,6 +11,7 @@
 |---|---|
 | `INDEX` | URL stammt wörtlich aus einem Suchmaschinen-Treffer. Der **Inhalt** des Dokuments wurde **nicht** geöffnet. |
 | `GELESEN` | Dokument wurde geöffnet; zitierte Aussagen stehen nachweislich darin. |
+| `BEOBACHTET` | Kein Webdokument, sondern ein vorliegendes Artefakt (z. B. eine Exportdatei). Aussagen daraus sind unmittelbar nachgelesen, gelten aber nur für dieses eine Exemplar. Von `scripts/check_quellen.py` übersprungen. |
 | `TOT` | URL war beim letzten Lauf von `scripts/check_quellen.py` nicht erreichbar. |
 
 **Stand aller Einträge: 2026-07-27.**
@@ -113,6 +114,16 @@
 | `Q-LGL-ALKIS` | ALKIS (LGL Baden-Württemberg) | https://www.lgl-bw.de/Produkte/Liegenschaftskataster/ALKIS/index.html | 2026-07-27 | INDEX |
 | `Q-LFL-SKN` | Pflanzenschutz-Sachkundenachweis (LfL Bayern) | https://www.lfl.bayern.de/ips/recht/054922/ | 2026-07-27 | INDEX |
 | `Q-KTBL-PRESSE` | Neue KTBL-Veröffentlichungen (KTBL) | https://www.ktbl.de/service/presse/pressemeldung/neue-ktbl-veroeffentlichungen | 2026-07-27 | INDEX |
+
+## Beobachtete Artefakte
+
+Kein Webdokument, sondern eine vorliegende Datei. Aussagen daraus sind unmittelbar
+nachgelesen — sie gelten aber **nur für dieses eine Exemplar** und begründen keine
+Regel über Betriebe, Betriebstypen oder Antragsjahre hinweg.
+
+| ID | Titel | URL | gefunden am | Status |
+|---|---|---|---|---|
+| `Q-REF-EAMA-2026` | eAMA-Flächenexport (Feldstücksliste), Förderart MFA2026, Exportzeitstempel 2026-07-06. Enthält echte Betriebsdaten und liegt daher **nicht** im Repository; die abgelesene Struktur steht in `docs/eama-export-schema.md`. Die URL ist der XML-Namensraum der Datei, kein abrufbares Dokument. | http://feldstuecksliste.gsc.services.ama.at/2016/ | 2026-07-28 | BEOBACHTET |
 
 ## Sekundärquellen (nur als Hilfsbeleg, nie als alleiniger Beleg für Rechtsinhalte)
 

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Synthetische Testdaten. Keine echten Betriebsdaten (PLAN.md §5). -->
+<feldstuecksliste datum="2026-01-15T08:00:00" xmlns="http://feldstuecksliste.gsc.services.ama.at/2016/">
+  <hauptbetriebsnummer>9000001</hauptbetriebsnummer>
+  <bbknummer>4090</bbknummer>
+  <foerderart>MFA2026</foerderart>
+  <feldstuecke>
+    <feldstueck lfdnr="1">
+      <nummer>1</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>TESTACKER MIT LOCH</bezeichnung>
+      <nutzungsart>
+        <code>A</code>
+        <bezeichnung>ACKERLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>2.0000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">500000.00 300000.00 500200.00 300000.00 500200.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+            <gml:interior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">500080.00 300040.00 500100.00 300040.00 500100.00 300060.00 500080.00 300060.00 500080.00 300040.00</gml:posList>
+              </gml:LinearRing>
+            </gml:interior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>111</code>
+            <bezeichnung>KOERNERMAIS</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.5000</flaeche_brutto>
+          <flaeche_netto>1.5000</flaeche_netto>
+          <codes>MS,PSMCS</codes>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">500000.00 300000.00 500150.00 300000.00 500150.00 300100.00 500000.00 300100.00 500000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+        <schlag lfdnr="2">
+          <nummer>2</nummer>
+          <nutzungsart>
+            <code>360</code>
+            <bezeichnung>GLÖZ HECKE / UFERGEHÖLZ</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>0.5000</flaeche_brutto>
+          <flaeche_netto>0.5000</flaeche_netto>
+          <codes>DIV</codes>
+          <begruenungsvariante>
+            <code>394</code>
+            <bezeichnung>VARIANTE 2 ÖPUL</bezeichnung>
+          </begruenungsvariante>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">500150.00 300000.00 500200.00 300000.00 500200.00 300100.00 500150.00 300100.00 500150.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+    <feldstueck lfdnr="2">
+      <nummer>2</nummer>
+      <betriebsnummer>9000001</betriebsnummer>
+      <bezeichnung>TESTWIESE</bezeichnung>
+      <nutzungsart>
+        <code>G</code>
+        <bezeichnung>GRÜNLAND</bezeichnung>
+      </nutzungsart>
+      <flaeche>1.0000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">501000.00 300000.00 501100.00 300000.00 501100.00 300100.00 501000.00 300100.00 501000.00 300000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>152</code>
+            <bezeichnung>MÄHWIESE/-WEIDE ZWEI NUTZUNGEN</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.0000</flaeche_brutto>
+          <flaeche_netto>1.0000</flaeche_netto>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">501000.00 300000.00 501100.00 300000.00 501100.00 300100.00 501000.00 300100.00 501000.00 300000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+        <schlag lfdnr="2">
+          <nummer>2</nummer>
+          <nutzungsart>
+            <code>686</code>
+            <bezeichnung>LSE BÄUME / BÜSCHE</bezeichnung>
+          </nutzungsart>
+          <geometrie>
+            <gml:Point srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:pos srsDimension="2">501050.00 300050.00</gml:pos>
+            </gml:Point>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+    <feldstueck lfdnr="3">
+      <nummer>2</nummer>
+      <betriebsnummer>9000002</betriebsnummer>
+      <bezeichnung>TESTALM</bezeichnung>
+      <nutzungsart>
+        <code>L</code>
+        <bezeichnung>ALMEN</bezeichnung>
+      </nutzungsart>
+      <flaeche>3.0000</flaeche>
+      <geometrie>
+          <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">510000.00 320000.00 510300.00 320000.00 510300.00 320100.00 510000.00 320100.00 510000.00 320000.00</gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+      </geometrie>
+      <schlaege>
+        <schlag lfdnr="1">
+          <nummer>1</nummer>
+          <nutzungsart>
+            <code>105</code>
+            <bezeichnung>ALMWEIDEFLÄCHE</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>2.0000</flaeche_brutto>
+          <flaeche_netto>1.6000</flaeche_netto>
+          <ln_anteil>80% bis 89,9% LN</ln_anteil>
+          <kz_laerchenwiese_jn>N</kz_laerchenwiese_jn>
+          <flaeche_beschirmung>0.4000</flaeche_beschirmung>
+          <kz_keine_beschirmung_jn>N</kz_keine_beschirmung_jn>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">510000.00 320000.00 510200.00 320000.00 510200.00 320100.00 510000.00 320100.00 510000.00 320000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+        <schlag lfdnr="2">
+          <nummer>2</nummer>
+          <nutzungsart>
+            <code>105</code>
+            <bezeichnung>ALMWEIDEFLÄCHE</bezeichnung>
+          </nutzungsart>
+          <flaeche_brutto>1.0000</flaeche_brutto>
+          <flaeche_netto>0.8000</flaeche_netto>
+          <ln_anteil>70% bis 79,9% LN</ln_anteil>
+          <kz_laerchenwiese_jn>N</kz_laerchenwiese_jn>
+          <flaeche_beschirmung>0.2000</flaeche_beschirmung>
+          <kz_keine_beschirmung_jn>N</kz_keine_beschirmung_jn>
+          <geometrie>
+            <gml:Polygon srsName="EPSG:31287" xmlns:gml="http://www.opengis.net/gml">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList srsDimension="2">510200.00 320000.00 510300.00 320000.00 510300.00 320100.00 510200.00 320100.00 510200.00 320000.00</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+        </schlag>
+      </schlaege>
+    </feldstueck>
+  </feldstuecke>
+</feldstuecksliste>

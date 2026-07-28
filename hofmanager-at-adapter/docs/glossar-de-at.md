@@ -33,9 +33,9 @@
 | 2 | InVeKoS | INVEKOS | Integriertes Verwaltungs- und Kontrollsystem. Gleiche Sache, unterschiedliche Schreibweise in den amtlichen Quellen. | `Q-SMUL-GIS`, `Q-BML-INVEKOS` |
 | 3 | Feldblock (FLIK) | Feldstück (FS) | DE: zusammenhängende, von dauerhaften Grenzen umgebene Fläche eines oder mehrerer Bewirtschafter, bundesweit einheitlicher 16-stelliger Flächenidentifikator FLIK. AT: Referenzeinheit heißt Feldstück. Ob die Bildungsregeln deckungsgleich sind: `UNBELEGT`. | `Q-LWK-NRW-FB`, `Q-WIKI-FELDBLOCK`, `Q-AMA-MFA-MB` |
 | 4 | Schlag | Schlag | DE: zusammenhängende bewirtschaftete Fläche, die mit einer Kulturart bestellt oder aus der Produktion genommen ist. Begriff existiert in beiden Ländern, sitzt aber in unterschiedlicher Hierarchie (AT: unter dem Feldstück). | `Q-SLA-AUSF`, `Q-AMA-MFA-MB` |
-| 5 | Teilschlag (a, b, c …) | `UNBELEGT` | DE: Unterteilung eines Schlags, z. B. wenn nicht die ganze Fläche für eine Agrarumweltmaßnahme beantragt wird; jeder Schlag hat mindestens den Teilschlag „a". AT-Entsprechung nicht belegt. | `Q-SLA-AUSF` |
-| 6 | Flächenverzeichnis | `UNBELEGT` | DE: Anlage zum Sammelantrag mit der Aufstellung der Schläge. AT: das Pendant (Feldstücks-/Flächenliste im MFA) konnte nicht belegt werden. | `Q-LWK-NRW-FV` |
-| 7 | Kulturart / Nutzungscode | Feldstücknutzungsart / Schlagnutzungsart | AT unterscheidet ausdrücklich zwei Ebenen von Nutzungsarten (Feldstück und Schlag) mit eigenen Codelisten. DE-Entsprechung der Zweistufigkeit: `UNBELEGT`. | `Q-AMA-MFA-MB` |
+| 5 | Teilschlag (a, b, c …) | Schlag (unterhalb des Feldstücks) | DE: Unterteilung eines Schlags, z. B. wenn nicht die ganze Fläche für eine Agrarumweltmaßnahme beantragt wird; jeder Schlag hat mindestens den Teilschlag „a". AT: Im beobachteten Export gibt es **keine** dritte Ebene — die Unterteilung erfolgt bereits durch den Schlag innerhalb des Feldstücks. Ob ein Bedarf an einer dritten Ebene fachlich besteht: `UNBELEGT`. | `Q-SLA-AUSF`, `Q-REF-EAMA-2026` |
+| 6 | Flächenverzeichnis | Feldstücksliste | DE: Anlage zum Sammelantrag mit der Aufstellung der Schläge. AT: Der eAMA-Flächenexport trägt das Wurzelelement `<feldstuecksliste>`; die Bezeichnung ist damit am Artefakt selbst belegt. Ob beide Dokumente denselben Zweck erfüllen: `UNBELEGT`. | `Q-LWK-NRW-FV`, `Q-REF-EAMA-2026` |
+| 7 | Kulturart / Nutzungscode | Feldstücknutzungsart / Schlagnutzungsart | AT unterscheidet zwei Ebenen von Nutzungsarten mit **getrennten** Codelisten: Buchstaben am Feldstück (`A`, `G`, `L`, `S`), dreistellige Zahlen am Schlag. Im Export sind es zwei verschiedene Felder. DE-Entsprechung der Zweistufigkeit: `UNBELEGT`. | `Q-AMA-MFA-MB`, `Q-REF-EAMA-2026` |
 | 8 | Zwischenfrucht | Begrünung / Begrünungsvariante | AT führt Begrünungsvarianten als eigene Codeliste im MFA-Umfeld. Die inhaltliche Deckungsgleichheit mit dem DE-Begriff „Zwischenfrucht" ist `UNBELEGT`. | `Q-AMA-MFA-MB` |
 | 9 | InVeKoS-Online-GIS / ANDI | INVEKOS-GIS | Die GIS-Anwendung zur Flächenerfassung. DE länderspezifisch (z. B. ANDI in Niedersachsen, InVeKoS Online GIS in Sachsen), AT bundesweit einheitlich. | `Q-SLA-ANDI`, `Q-SMUL-GIS`, `Q-AMA-GIS` |
 | 10 | Antragsportal des Landes | eAMA | AT: ein Bundesportal (`eama.at`) als Zugang zu INVEKOS-GIS. DE: je Bundesland ein eigenes Portal. | `Q-SLA-ANDI`, `Q-AMA-GIS`, `Q-LKO-EAMA-LEITF` |
@@ -72,12 +72,13 @@
 
 Diese Lücken sind bewusst offen und gehören auf die Recherche-Liste vor M1/M3:
 
-1. **AT-Entsprechung zum Teilschlag** (Zeile 5) und zum **Flächenverzeichnis** (Zeile 6) — beides
-   direkt importrelevant. Zu klären am MFA-Merkblatt `Q-AMA-MFA-2026`, sobald abrufbar.
+1. ~~AT-Entsprechung zum Teilschlag (Zeile 5) und zum Flächenverzeichnis (Zeile 6)~~ — durch den
+   beobachteten Export (`Q-REF-EAMA-2026`, M1) geklärt: keine dritte Ebene, und die AT-Bezeichnung
+   lautet „Feldstücksliste". Offen bleibt, ob DE-Teilschlag und AT-Schlag denselben Zweck erfüllen.
 2. **Bildungsregeln Feldblock vs. Feldstück** (Zeile 3). Falls sie abweichen, verschiebt das die
    Kataster-Verschneidung in M2 systematisch, nicht zufällig.
-3. **Zweistufigkeit der Nutzungsarten** (Zeile 7) — bestimmt, ob das Zielmodell eines
-   DE-FMS überhaupt ohne Erweiterung passt. Kandidat für den Integrationskontrakt (M5).
+3. **Zweistufigkeit der Nutzungsarten** (Zeile 7) — durch den Export bestätigt und damit die erste
+   harte Anforderung an das Zielmodell eines DE-FMS. Steht als Frage 1 im Integrationskontrakt (M5).
 4. **Begrünung vs. Zwischenfrucht** (Zeile 8). Terminologisch nah, förderrechtlich vermutlich
    nicht deckungsgleich — bis zum Beleg getrennt halten.
 5. **Bodenklimazahl / Bodenwertzahl** (Zeile 30, 31) stützen sich auf Wikipedia. Für ein

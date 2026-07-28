@@ -4,7 +4,7 @@ Prototyp eines **andockbaren Österreich-Adapters** für ein bestehendes
 Farm-Management-System. Zweck ist der Machbarkeitsnachweis in einem 20-Minuten-Pitch,
 nicht ein Produkt. Der vollständige Arbeitsauftrag steht in [`PLAN.md`](PLAN.md).
 
-**Stand: M0 abgeschlossen (Fundament & Glossar). M1–M6 offen.**
+**Stand: M0 (Fundament & Glossar) und M1 (eAMA/MFA-Import) abgeschlossen. M2–M6 offen.**
 
 ## Was der Adapter ist — und was nicht
 
@@ -39,16 +39,17 @@ pytest
 |---|---|---|
 | `docs/glossar-de-at.md` | Terminologie DE↔AT, 38 Begriffspaare mit Belegen | M0 ✅ |
 | `docs/quellen.md` | Quellenregister: jede Quelle mit ID, URL, Datum, Prüfstatus | M0 ✅ |
+| `docs/eama-export-schema.md` | am Referenzexport abgelesene Struktur des Flächenexports | M1 ✅ |
 | `docs/integrationskontrakt.md` | wie ein FMS andockt | M5 |
 | `rules/at/<jahr>/*.yaml` | versionierte Regeldaten, **keine Logik** | M3 |
-| `src/hofmanager_at_adapter/import_ama/` | eAMA/MFA-XML → Domänenmodell | M1 |
+| `src/hofmanager_at_adapter/import_ama/` | eAMA/MFA-XML → Domänenmodell, mit Prüfung | M1 ✅ |
 | `src/hofmanager_at_adapter/kataster/` | BEV-Verschneidung | M2 |
 | `src/hofmanager_at_adapter/compliance/` | Regel-Engine über `rules/` | M3 |
 | `src/hofmanager_at_adapter/locale/` | Terminologie-Layer, liest das Glossar | M0 ✅ / M4 |
 | `src/hofmanager_at_adapter/api/` | FastAPI, liefert den Integrationskontrakt | M5 |
 | `scripts/check_quellen.py` | prüft alle Quellen-URLs auf Erreichbarkeit | M0 ✅ |
 | `scripts/check_no_personal_data.py` | prüft das Repo auf Personenbezug | M0 ✅ |
-| `fixtures/` | **nur** synthetische Daten | M1 |
+| `fixtures/` | **nur** synthetische Exporte, vier Stück | M1 ✅ |
 
 ## `ANNAHME:`-Liste
 
@@ -59,7 +60,9 @@ pytest
 | A1 | Der Adapter liegt als eigenes Unterverzeichnis `hofmanager-at-adapter/` in einem bestehenden Repository, nicht in einem leeren eigenen Repo wie in `PLAN.md` §1 vorgesehen. | Der Arbeitsbereich enthielt bereits eine Next.js-Anwendung (`fms-app/`). Ein Verzeichnis ist die kleinste Abweichung; der Adapter bleibt vollständig eigenständig und teilt keine Werkzeugkette. | Entscheidung des Auftraggebers: belassen oder in ein eigenes Repository herauslösen. Ein Herauslösen kostet nichts, solange keine Querverweise entstehen — daher entstehen keine. |
 | A2 | Python-Untergrenze ist 3.11, nicht 3.12 wie in `PLAN.md` §3. | Der Entwicklungscontainer stellt 3.11.15 bereit. | Es werden keine 3.12-only-Features verwendet. Sobald 3.12 verfügbar ist, genügt eine Änderung von `requires-python`. |
 | A3 | Die Module aus `PLAN.md` §3 (`import_ama`, `kataster`, `compliance`, `locale`, `api`) liegen unter einem Paket `src/hofmanager_at_adapter/` statt direkt unter `src/`. | Ein Top-Level-Paket namens `locale` würde das gleichnamige Modul der Python-Standardbibliothek beschatten und wäre nicht importierbar. Die Verzeichnisnamen aus §3 bleiben unverändert; es kommt nur eine Paketebene hinzu. | Alternative wäre eine Umbenennung des Moduls (z. B. `terminologie`), was weiter von §3 abwiche. Rückfrage bei Bedarf. |
-| A4 | Für die Import-Schnittstelle wird die **LFBIS-Betriebsnummer** als Betriebs-Primärschlüssel angenommen. | Sie ist laut Statistik Austria die eindeutige bundesweite Kennung eines land-/forstwirtschaftlichen Betriebs (`docs/glossar-de-at.md` Zeile 22). | Zu bestätigen an einem echten eAMA-Export in M1. Falls der Export eine andere Kennung führt, ändert sich das Domänenmodell an genau einer Stelle. |
+| A4 | ~~Die LFBIS-Betriebsnummer ist der Betriebs-Primärschlüssel.~~ **In M1 am Referenzexport widerlegt und ersetzt:** Ein Export enthält *mehrere* Betriebsnummern (die Alm trägt eine eigene), und Feldstücksnummern sind nur je Betriebsnummer eindeutig. Geschlüsselt wird auf das Paar `(betriebsnummer, nummer)`. | Der Export führt `hauptbetriebsnummer` **und** je Feldstück eine `betriebsnummer`. Im Referenzexport tragen zwei verschiedene Feldstücke die Nummer 2. | Erledigt. Die Konsequenz für die Gegenseite steht als Frage 2 in `docs/integrationskontrakt.md`. |
+| A5 | Die vier Almfelder (`ln_anteil`, `kz_laerchenwiese_jn`, `flaeche_beschirmung`, `kz_keine_beschirmung_jn`) werden typisiert durchgereicht, aber **nicht gedeutet**. | Sie kamen im Referenzexport nur an Almschlägen vor. Ihre förderrechtliche Wirkung ist unbelegt; sie zu interpretieren wäre eine Rechtsaussage ohne Quelle. | Quellenrecherche in M3. Bis dahin erscheinen sie im Kontrakt als Rohwerte. |
+| A6 | Das beobachtete Exportschema gilt als repräsentativ genug, um M1 darauf zu bauen. | Es lag genau **ein** Export eines Betriebs eines Antragsjahrs vor. Eine veröffentlichte XSD wurde nicht gefunden. | Vor dem ersten Pilotbetrieb zwei weitere Exporte anderer Betriebstypen gegenlesen (Weinbau/Spezialkulturen, Betrieb ohne Alm). Siehe `docs/eama-export-schema.md`, „Grenzen". |
 
 Über hofmanager+ selbst — Sprache, Datenbank, Auth, Mandantenfähigkeit — wird **nichts**
 angenommen. Der Adapter kennt kein Zielsystem, nur einen Kontrakt.
@@ -75,10 +78,15 @@ Praktische Folge: Das Glossar ist als Struktur- und Pitch-Artefakt belastbar, al
 für Fristen und Grenzwerte nicht. `scripts/check_quellen.py` löst das in einer Umgebung mit
 freiem Netzzugang in einem Lauf auf und ist vor jeder Auslieferung zu fahren.
 
+Davon unberührt ist `Q-REF-EAMA-2026`: der reale eAMA-Export, an dem M1 entwickelt wurde.
+Er trägt den Status `BEOBACHTET` — unmittelbar nachgelesen, aber ein einzelnes Exemplar.
+**Er liegt nicht im Repository und gehört auch nicht hinein** (PLAN.md §5); im Repo steht
+nur die abgeleitete Strukturbeschreibung und vier synthetische Nachbauten.
+
 ## Definition of Done (`PLAN.md` §7)
 
 - [ ] `git clone` + ein Befehl → Demo läuft *(M6)*
-- [ ] Alle Tests grün, Coverage der Kernmodule ≥ 70 % *(Tests grün; Coverage aussagekräftig ab M1)*
+- [x] Alle Tests grün, Coverage der Kernmodule ≥ 70 % *(39 Tests grün, 91 % gesamt, `import_ama` 87–98 %)*
 - [ ] `docs/quellen.md` enthält für jede Regel eine erreichbare URL + Abrufdatum *(Register steht, Erreichbarkeit ungeprüft — siehe oben)*
 - [x] `ANNAHME:`-Liste vollständig im README
 - [x] Kein Personenbezug im Repo (Prüfskript vorhanden)

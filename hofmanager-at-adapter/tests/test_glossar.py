@@ -83,7 +83,7 @@ def test_quellenregister_ist_vollstaendig(quellen):
 
 
 def test_quellenstatus_ist_ein_bekannter_wert(quellen):
-    erlaubt = {"INDEX", "GELESEN", "TOT"}
+    erlaubt = {"INDEX", "GELESEN", "BEOBACHTET", "TOT"}
     unbekannt = {q.id: q.status for q in quellen.values() if q.status not in erlaubt}
     assert not unbekannt, f"Unbekannter Prüfstatus: {unbekannt}. Erlaubt sind {sorted(erlaubt)}."
 

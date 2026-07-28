@@ -59,13 +59,21 @@ def main() -> int:
 
     tot: list[str] = []
     for quell_id, quelle in sorted(quellen.items()):
+        if quelle.status == "BEOBACHTET":
+            # Kein Webdokument — die URL ist ein Bezeichner, kein abrufbares Ziel.
+            print(f"UEBS {quell_id:<24} {'beobachtetes Artefakt':<28} {quelle.url}")
+            continue
         code, text = status_von(quelle.url)
         erreichbar = code is not None and code < 400
         print(f"{'OK ' if erreichbar else 'FEHL'} {quell_id:<24} {text:<28} {quelle.url}")
         if not erreichbar:
             tot.append(quell_id)
 
-    print(f"\n{len(quellen) - len(tot)}/{len(quellen)} Quellen erreichbar.")
+    pruefbar = sum(1 for q in quellen.values() if q.status != "BEOBACHTET")
+    print(
+        f"\n{pruefbar - len(tot)}/{pruefbar} pruefbare Quellen erreichbar "
+        f"({len(quellen) - pruefbar} beobachtete Artefakte uebersprungen)."
+    )
     if tot:
         print("Nicht erreichbar: " + ", ".join(tot))
         print(
