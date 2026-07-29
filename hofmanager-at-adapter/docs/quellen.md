@@ -124,6 +124,7 @@ Regel über Betriebe, Betriebstypen oder Antragsjahre hinweg.
 | ID | Titel | URL | gefunden am | Status |
 |---|---|---|---|---|
 | `Q-REF-EAMA-2026` | eAMA-Flächenexport (Feldstücksliste), Förderart MFA2026, Exportzeitstempel 2026-07-06. Enthält echte Betriebsdaten und liegt daher **nicht** im Repository; die abgelesene Struktur steht in `docs/eama-export-schema.md`. Die URL ist der XML-Namensraum der Datei, kein abrufbares Dokument. | http://feldstuecksliste.gsc.services.ama.at/2016/ | 2026-07-28 | BEOBACHTET |
+| `Q-REF-GRUNDSTUECKE-2026` | eAMA-„Feldstücksliste mit Grundstücken", Förderart MFA 2026, 22 Seiten, erstellt 2026-07-29, Datenbasis KORREKTUR / IN BEARBEITUNG. Enthält Namen, Betriebs- und Grundstücksnummern und liegt daher **nicht** im Repository; die abgelesene Struktur steht in `docs/kataster-quelle-schema.md`. Die URL verweist auf das Portal, aus dem das Dokument stammt — nicht auf das Dokument selbst. | https://www.eama.at/ | 2026-07-29 | BEOBACHTET |
 
 ## Sekundärquellen (nur als Hilfsbeleg, nie als alleiniger Beleg für Rechtsinhalte)
 

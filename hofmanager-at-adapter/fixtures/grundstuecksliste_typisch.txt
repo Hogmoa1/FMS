@@ -1,0 +1,43 @@
+X
+<Plex:D|Ladenwechsel:true(A4_WEISS)|Kuvertinfo:B>
+Erstellt mit Datenbasis KORREKTUR (Status: IN BEARBEITUNG) von Topf 50 durch BNR 9000001 am 15.01.2026, 09:00:00
+MFA 2026 - Feldstücksliste K-AName(n): TESTBETRIEB SYNTHETISCH Betriebsnummer: 9000001Seite: 1 von 2
+Betriebs-
+stättennr.
+Feldstück Schlag
+Nr. Bezeichnung Fläche
+in ha
+Nutz.
+art Nr. Nutzung / Sorte / Begrünungsvariante Fläche
+in ha Codes
+* *
+9000001 1 TESTACKER MIT LOCH 2,0000 A 1 KOERNERMAIS 1,5000 MS,PSMCS
+KG 99001, Grundstück 100/1, Rechtsverhältnis E 1,00 00
+KG 99001, Grundstück 100/2, Rechtsverhältnis P 0,50 00
+2 GLÖZ HECKE / UFERGEHÖLZ, VARIANTE
+2 ÖPUL 0,5000 DIV
+KG 99001, Grundstück 101, Rechtsverhältnis P 0,45 00
+KG ?, Grundstück ? 0,05 00
+9000001 2 TESTWIESE 1,0000 G 1 MÄHWIESE/-WEIDE ZWEI NUTZUNGEN 1,0000
+KG 99002, Grundstück 200 1,00 00
+<>
+Erstellt mit Datenbasis KORREKTUR (Status: IN BEARBEITUNG) von Topf 50 durch BNR 9000001 am 15.01.2026, 09:00:00
+MFA 2026 - Feldstücksliste K-AName(n): TESTBETRIEB SYNTHETISCH Betriebsnummer: 9000001Seite: 2 von 2
+Betriebs-
+stättennr.
+Feldstück Schlag
+Nr. Bezeichnung Fläche
+in ha
+Nutz.
+art Nr. Nutzung / Sorte / Begrünungsvariante Fläche
+in ha Codes
+* *
+LSE BÄUME / BÜSCHE (1 Stück) ------
+9000002 2 TESTALM 3,0000 L 1 ALMWEIDEFLÄCHE, Brutto-Fläche 2,0000 ha; Beschirmung
+0,4000 ha; 80% bis 89,9% LN 1,6000
+KG 99003, Grundstück 300/1, Rechtsverhältnis P 2,00 00
+2 ALMWEIDEFLÄCHE, Brutto-Fläche 1,0000 ha; Beschirmung
+0,2000 ha; 70% bis 79,9% LN 0,8000
+KG 99003, Grundstück 300/2, Rechtsverhältnis P 1,00 00
+.             *** SUMME ALLER SCHLÄGE *** 5,4000
+Die Fläche wird nach der vierten Nachkommastelle abgeschnitten.*

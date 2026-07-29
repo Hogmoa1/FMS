@@ -11,14 +11,14 @@ Rechtsquelle und behaupten auch nicht, welche Abweichung förderrechtlich zuläs
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from enum import StrEnum
-
 from shapely.errors import GEOSException
 from shapely.geometry import Polygon
 from shapely.validation import explain_validity
 
+from hofmanager_at_adapter.befund import Befund, Pruefbericht, Schwere
 from hofmanager_at_adapter.import_ama.modell import Betrieb, Feldstueck, Geometrie, Schlag
+
+__all__ = ["Befund", "Pruefbericht", "Schwere", "pruefe"]
 
 #: Relative Abweichung, ab der eine Flächendifferenz berichtet wird.
 TOLERANZ_RELATIV = 0.001
@@ -27,42 +27,6 @@ TOLERANZ_RELATIV = 0.001
 TOLERANZ_ABSOLUT_HA = 0.0005
 #: Mindestanzahl Stützpunkte eines geschlossenen Rings.
 MIN_RINGPUNKTE = 4
-
-
-class Schwere(StrEnum):
-    HINWEIS = "HINWEIS"
-    WARNUNG = "WARNUNG"
-    FEHLER = "FEHLER"
-
-
-@dataclass(frozen=True)
-class Befund:
-    schwere: Schwere
-    kategorie: str
-    betreff: str
-    text: str
-
-    def __str__(self) -> str:
-        return f"[{self.schwere.value}] {self.kategorie} — {self.betreff}: {self.text}"
-
-
-@dataclass(frozen=True)
-class Pruefbericht:
-    befunde: tuple[Befund, ...]
-
-    def __bool__(self) -> bool:
-        return bool(self.befunde)
-
-    def mit_schwere(self, schwere: Schwere) -> tuple[Befund, ...]:
-        return tuple(b for b in self.befunde if b.schwere is schwere)
-
-    @property
-    def hat_fehler(self) -> bool:
-        return any(b.schwere is Schwere.FEHLER for b in self.befunde)
-
-    def zusammenfassung(self) -> str:
-        zaehler = {s: len(self.mit_schwere(s)) for s in Schwere}
-        return ", ".join(f"{anzahl}× {s.value}" for s, anzahl in zaehler.items() if anzahl)
 
 
 def _weicht_ab(ist: float, soll: float) -> bool:

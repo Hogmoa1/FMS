@@ -1,0 +1,9 @@
+Erstellt mit Datenbasis KORREKTUR (Status: IN BEARBEITUNG) von Topf 50 durch BNR 9000001 am 15.01.2026, 09:00:00
+MFA 2026 - Feldstücksliste K-AName(n): TESTBETRIEB SYNTHETISCH Betriebsnummer: 9000001Seite: 1 von 1
+* *
+9000001 1 TESTACKER FEHLERHAFT 1,0000 A 1 KOERNERMAIS 1,0000
+KG 99001, Grundstück 100/1, Rechtsverhältnis E 0,30 00
+KG ?, Grundstück ? 0,20 00
+9000001 9 NICHT IM XML 0,5000 A 1 SOMMERGERSTE 0,5000
+KG 99001, Grundstück 999, Rechtsverhältnis P 0,50 00
+.             *** SUMME ALLER SCHLÄGE *** 1,5000

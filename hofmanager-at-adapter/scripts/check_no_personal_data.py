@@ -56,7 +56,11 @@ AUSNAHMEN = {
 # nicht als Zahlenbereich: Jede andere siebenstellige Zahl neben dem Wort „Betriebsnummer"
 # soll weiterhin anschlagen. Wer eine Fixture ergänzt, trägt die Nummer hier ein — dieser
 # Eintrag ist die bewusste Erklärung „das ist erfunden", und genau die soll Arbeit machen.
-SYNTHETISCHE_BETRIEBSNUMMERN = {"9000001", "9000002"}
+SYNTHETISCHE_BETRIEBSNUMMERN = {
+    "9000001",  # Hauptbetrieb der Fixtures
+    "9000002",  # Alm mit eigener Betriebsnummer
+    "9000099",  # fremder Betrieb, nur im Test zur Zuordnungsprüfung
+}
 
 
 class Muster:
