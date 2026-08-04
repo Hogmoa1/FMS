@@ -1,100 +1,134 @@
 # Lenksystemexport
 
-> **Stand: Code fertig, aber in dieser Umgebung nicht ausführbar.** Die BEV-Gitterdatei
-> fehlt und ist hier nicht zu beschaffen — siehe „Was noch fehlt". Der Export verweigert
-> in diesem Zustand den Dienst, statt still ungenau zu werden. Das ist beabsichtigt.
+> **Stand: Code fertig, Transformationspfad in dieser Umgebung nicht ausführbar.** Die
+> BEV-Gitterdatei fehlt und ist hier nicht zu beschaffen. Der Export verweigert in diesem
+> Zustand den Dienst, statt still ungenau zu werden. Das ist beabsichtigt.
 
-## Warum das nicht einfach eine Umrechnung ist
+## Der Weg: MGI → ETRS89 → WGS 84
 
-Der eAMA-Export liefert Koordinaten in `EPSG:31287`. Ein Lenksystem braucht
-geographische Koordinaten. Zwischen beiden liegt der Wechsel des geodätischen Datums von
-MGI nach ETRS89 — und dafür gibt es zwei Wege mit sehr unterschiedlichem Ergebnis:
+Der eAMA-Export liefert `EPSG:31287`. Das Terminal arbeitet in WGS 84. Dazwischen liegt
+ein Datumswechsel — und der Adapter geht ihn **immer über ETRS89**, nie direkt:
 
-| Weg | Was PROJ meldet | Für ein Lenksystem |
-|---|---|---|
-| Helmert / 7 Parameter | „MGI to ETRS89 (1)", Genauigkeit 1,5 m | **nicht zulässig** (PLAN.md §5) |
-| NTv2-Gitter des BEV (GIS-Grid 2021) | „MGI to ETRS89 (8)" | der vorgeschriebene Weg |
+| Schritt | Von → Nach | Was passiert | Gitter | Genauigkeit laut PROJ |
+|---|---|---|---|---|
+| 1 | `EPSG:31287` → `EPSG:4258` | der eigentliche Datumsübergang MGI → ETRS89 | **Pflicht** (BEV NTv2, GIS-Grid 2021) | Gitterweg, cm-Bereich |
+| 2 | `EPSG:4258` → `EPSG:4326` | `ETRS89 to WGS 84 (1)` — erklärte Gleichwertigkeit | keines | 1,0 m |
 
-Der Unterschied liegt in der Größenordnung, in der sich eine Fahrspur sichtbar
-verschiebt. Er fällt niemandem auf, der die Zahlen ansieht — beide Wege liefern
-plausible Koordinaten an plausibler Stelle.
+Schritt 2 verschiebt die Koordinaten nachweislich nicht: `(13,0 | 47,5)` geht unverändert
+durch. Es ist ein Etikettenwechsel, keine Rechnung.
 
-## Die Falle, und wie sie geschlossen ist
+## Warum nicht direkt nach WGS 84
 
-**PROJ transformiert auch ohne Gitter.** Fehlt die Datei, wählt es stillschweigend den
-Helmert-Weg und gibt allenfalls eine Warnung aus, die in einem Skriptlauf untergeht.
+Weil PROJ für `EPSG:31287` → `EPSG:4326` einen **Helmert-Weg anbietet und dabei kein
+fehlendes Gitter meldet**:
 
-Der Adapter prüft deshalb zweimal:
+```
+axis order change (2D) + Inverse of Austria Lambert + MGI to WGS 84 (3) + axis order change (2D)
+```
 
-1. Kennt PROJ einen Weg, den es mangels Gitterdatei nicht gehen kann? → Abbruch.
-2. **Benutzt der gewählte Weg selbst ein vorhandenes Gitter?** → sonst Abbruch.
+Wer direkt transformiert, bekommt klaglos Zahlen, die um den systematischen MGI-Verzug
+danebenliegen — und nichts an der Ausgabe verrät es. Eine Prüfung, die nur nach
+*fehlenden* Gittern schaut, hätte diesen Export durchgewinkt. Genau deshalb ist die
+Zwischenstation ETRS89 erzwungen und nicht bloß empfohlen: Sie ist die Stelle, an der
+sich der Gitterzwang überhaupt durchsetzen lässt.
 
-Die zweite Prüfung ist nicht redundant, und das ist der unangenehmste Befund dieses
-Meilensteins: Für das Ziel `EPSG:4326` (WGS 84) meldet PROJ **kein** fehlendes Gitter.
-Es bietet direkt „MGI to WGS 84 (3)" an, einen Helmert-Weg, und eine Prüfung, die nur
-nach fehlenden Gittern schaut, hätte diesen Export klaglos durchgelassen. Wer den
-Adapter fortführt, sollte diese Prüfung nicht wegoptimieren.
+Wer den Adapter fortführt: `baue_kette()` darf nie eine direkte Verbindung Quelle → Ziel
+bauen, auch wenn das kürzer aussieht.
 
-Zusätzlich läuft jede Transformation mit `allow_ballpark=False`.
+## Zur Genauigkeit, ohne Schönfärberei
+
+Schritt 2 trägt eine Unsicherheit von 1,0 m und **dominiert damit die Kette**. Es wäre
+unredlich, den Gitterschritt als Genauigkeitsgewinn zu verkaufen und diese Zahl zu
+verschweigen — der Export weist deshalb den begrenzenden Schritt ausdrücklich aus.
+
+Das entwertet Schritt 1 aber nicht, und der Unterschied ist der entscheidende:
+
+- **Schritt 1** beseitigt eine *systematische, örtlich variierende* Verzerrung. Ohne ihn
+  ist jedes Feldstück anders falsch — die Kontur selbst verzieht sich.
+- **Schritt 2** erklärt zwei Realisierungen für gleichwertig. Die verbleibende
+  Unsicherheit ist ein *gleichmäßiger* Datumsoffset über den ganzen Betrieb.
+
+Für eine Fahrspur sind das zwei sehr verschiedene Fehler. Ein gleichmäßiger Versatz
+verschiebt alle Spuren gemeinsam; ein Helmert-Restklaffen verbiegt die Feldgrenze
+gegenüber der Nachbarfläche.
+
+Ob der Betrieb den 1-m-Offset praktisch spürt, hängt daran, in welchem Bezugsrahmen sein
+Korrekturdienst arbeitet. Das ist eine Frage an den RTK-Anbieter und wird hier nicht
+beantwortet.
+
+## Die Schutzmechanismen
+
+1. Meldet PROJ für **Schritt 1** ein fehlendes Gitter → Abbruch mit Namen und Bezugsquelle.
+2. Benutzt der gewählte Weg in **Schritt 1** kein vorhandenes Gitter → Abbruch.
+3. `allow_ballpark=False` in jedem Schritt schließt Näherungswege aus.
+4. Gemischte Quell-CRS im Export → Abbruch statt stillschweigender Vereinheitlichung.
+
+Für Schritt 2 gilt kein Gitterzwang — dort gibt es kein Gitter, und es wäre eine
+Scheinprüfung.
 
 ## Ausgabe
 
-GeoJSON-`FeatureCollection`, Zielsystem `EPSG:4258` (ETRS89, geographisch). Je Feature
-die Ebene (`feldstueck` oder `schlag`), Betriebsnummer, Nummern, Nutzungsart und Fläche.
-
-Der Export trägt seinen eigenen Transformationsweg mit:
+GeoJSON-`FeatureCollection` in `EPSG:4326`. Je Feature die Ebene (`feldstueck` oder
+`schlag`), Betriebsnummer, Nummern, Nutzungsart und Fläche. Der Export trägt seinen
+Weg mit:
 
 ```json
 "hofmanager_at_adapter": {
   "zweck": "Lenksystem",
   "transformation": {
-    "quell_crs": "…", "ziel_crs": "…",
-    "operation": "… MGI to ETRS89 (8) …",
-    "genauigkeit_m": 0.05,
-    "gitter": ["at_bev_AT_GIS_GRID_2021_09_28.tif"]
+    "quell_crs": "EPSG:31287",
+    "ziel_crs": "EPSG:4326",
+    "schritte": [
+      {"von": "EPSG:31287", "nach": "EPSG:4258",
+       "operation": "… MGI to ETRS89 (8) …",
+       "gitter": ["at_bev_AT_GIS_GRID_2021_09_28.tif"]},
+      {"von": "EPSG:4258", "nach": "EPSG:4326",
+       "operation": "… ETRS89 to WGS 84 (1) …",
+       "genauigkeit_m": 1.0, "gitter": []}
+    ],
+    "genauigkeit_begrenzt_durch": {
+      "schritt": "EPSG:4258 → EPSG:4326", "genauigkeit_m": 1.0
+    }
   },
   "hinweis": "Erinnerungs- und Arbeitshilfe, keine Vermessungsleistung. …"
 }
 ```
 
 Wer den Export später prüft, soll nicht rekonstruieren müssen, wie die Koordinaten
-entstanden sind.
+entstanden sind — und soll sehen, was die Genauigkeit begrenzt.
 
 ## Was noch fehlt
 
-**Die Gitterdatei.** PROJ erwartet `at_bev_AT_GIS_GRID_2021_09_28.tif`. Sie ist in dieser
-Entwicklungsumgebung nicht zu beschaffen: Der Egress-Proxy lehnt sowohl `cdn.proj.org`
-als auch `bev.gv.at` mit `403` ab. Auf einem Rechner mit freiem Netzzugang genügt:
+**Die Gitterdatei.** PROJ erwartet `at_bev_AT_GIS_GRID_2021_09_28.tif`. In dieser
+Entwicklungsumgebung nicht zu beschaffen: Der Egress-Proxy lehnt `cdn.proj.org` und
+`bev.gv.at` mit `403` ab. Auf einem Rechner mit freiem Netzzugang genügt:
 
 ```bash
 projsync --file at_bev_AT_GIS_GRID_2021_09_28.tif
 ```
 
-Alternativ die Datei direkt vom BEV beziehen (GIS-Grid 2021, Quelle `Q-BEV-GISGRID-2021`)
-und in das PROJ-Datenverzeichnis legen. Danach läuft der Export ohne Codeänderung.
+Alternativ direkt vom BEV beziehen (GIS-Grid 2021, Quelle `Q-BEV-GISGRID-2021`) und in das
+PROJ-Datenverzeichnis legen. Danach läuft der Export ohne Codeänderung.
 
-Solange sie fehlt, ist der Transformationspfad **nicht erprobt**. Der Schutzmechanismus
-ist getestet, die Transformation selbst nicht — diese Unterscheidung gehört in jede
-Aussage über den Stand.
+Solange sie fehlt, ist **Schritt 1 nicht erprobt**. Getestet sind: der Schutzmechanismus,
+der Kettenaufbau, und Schritt 2 vollständig — er ist der einzige Teil, der ohne die
+BEV-Datei läuft. Diese Unterscheidung gehört in jede Aussage über den Stand.
 
 ## Offene Fragen, die nicht geraten werden
 
-1. **ETRS89 oder WGS 84?** Der Adapter liefert ETRS89 (`EPSG:4258`), weil PLAN.md §5 das
-   so vorgibt. GNSS-Empfänger arbeiten in WGS 84. Die beiden Systeme laufen durch die
-   Kontinentaldrift auseinander; welchen Bezug ein konkretes Terminal erwartet, ist eine
-   Frage an den Hersteller, keine an den Adapter.
-2. **Welches Format erwartet das Terminal?** GeoJSON ist die neutrale Zwischenstufe.
-   ISOXML (TASKDATA), Shapefile oder KML sind gängig, unterscheiden sich je Hersteller
-   und werden hier nicht auf Verdacht gebaut.
-3. **Feldstücks- oder Schlaggrenze?** Der Export liefert beide Ebenen; welche für die
-   Fahrspur maßgeblich ist, entscheidet der Betrieb. `nur_feldstuecke=True` liefert nur
-   die Außengrenzen.
-4. **Höhen.** Der Export ist zweidimensional. Für Höhen führt das BEV ein eigenes
-   Höhen-Grid; ob ein Lenksystem sie braucht, ist offen.
+1. **Welches Format erwartet das Terminal?** GeoJSON ist die neutrale Zwischenstufe.
+   ISOXML (TASKDATA), Shapefile und KML sind gängig, unterscheiden sich je Hersteller und
+   werden nicht auf Verdacht gebaut.
+2. **In welchem Bezugsrahmen arbeitet der Korrekturdienst?** Davon hängt ab, ob der
+   1-m-Offset aus Schritt 2 praktisch auftritt oder rechnerisch bleibt.
+3. **Feldstücks- oder Schlaggrenze?** Der Export liefert beide Ebenen;
+   `nur_feldstuecke=True` liefert nur die Außengrenzen.
+4. **Höhen.** Der Export ist zweidimensional. Das BEV führt dafür ein eigenes Höhen-Grid;
+   ob ein Lenksystem es braucht, ist offen.
 
 ## Abgrenzung
 
 Der Export ist eine **Arbeitshilfe, keine Vermessungsleistung**. Die Geometrien stammen
-aus dem MFA-Antrag, nicht aus einer Grenzvermessung; sie geben die Antragsflächen wieder,
+aus dem MFA-Antrag, nicht aus einer Grenzvermessung; sie geben Antragsflächen wieder,
 nicht den Grenzverlauf im Sinne des Katasters. Vor dem Einsatz am Terminal gehört der
 Export gegen eine bekannte Referenz geprüft.

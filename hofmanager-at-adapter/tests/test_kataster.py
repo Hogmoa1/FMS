@@ -16,15 +16,22 @@ import pytest
 from hofmanager_at_adapter.befund import Schwere
 from hofmanager_at_adapter.import_ama import lade_datei
 from hofmanager_at_adapter.kataster import (
+    BEV_GITTER,
     UNBESTIMMT,
+    ZIEL_CRS,
+    ZWISCHEN_CRS,
     GitterFehlt,
     KatasterImportFehler,
+    Transformationskette,
+    Transformationsschritt,
+    baue_kette,
     exportiere,
     lade_aus_text,
     lade_pdf,
     pruefe_transformationsweg,
     vergleiche,
 )
+from hofmanager_at_adapter.kataster.lenksystem import _schritt
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -226,10 +233,10 @@ def test_export_verweigert_ohne_bev_gitter(betrieb):
     """Der Kern von PLAN.md §5: lieber kein Export als ein stillschweigend ungenauer.
 
     Läuft dieser Test in einer Umgebung mit installiertem Gitter, ist das Verweigern
-    nicht mehr erwartbar — dann prüft er stattdessen, dass der gewählte Weg
+    nicht mehr erwartbar — dann prüft er stattdessen, dass der gegangene Weg vollständig
     dokumentiert wird."""
     try:
-        weg = pruefe_transformationsweg()
+        kette = pruefe_transformationsweg()
     except GitterFehlt as fehler:
         assert "Helmert" in str(fehler)
         assert "projsync" in str(fehler)
@@ -239,26 +246,67 @@ def test_export_verweigert_ohne_bev_gitter(betrieb):
         return
 
     geojson = exportiere(betrieb)
-    beschreibung = geojson["hofmanager_at_adapter"]["transformation"]
-    assert beschreibung["operation"] == weg.beschreibung
+    transformation = geojson["hofmanager_at_adapter"]["transformation"]
+    assert transformation["schritte"][0]["gitter"]
+    assert len(transformation["schritte"]) == len(kette.schritte) == 2
     assert geojson["type"] == "FeatureCollection"
     assert geojson["features"]
 
 
-def test_wgs84_wird_abgewiesen_obwohl_proj_kein_gitter_vermisst(betrieb):
-    """Die Lücke, die eine reine „fehlt ein Gitter?"-Prüfung offen ließe.
+def test_kette_geht_immer_ueber_etrs89():
+    """Nie direkt von MGI nach WGS 84 — auch wenn PROJ das anbietet.
 
-    Nach ``EPSG:4326`` meldet PROJ kein fehlendes Gitter und liefert einen
-    Helmert-Weg. Der Export muss trotzdem verweigern."""
+    Der direkte Weg meldet **kein** fehlendes Gitter und liefert klaglos einen
+    Helmert-Weg. Die Zwischenstation ETRS89 ist die Stelle, an der sich das
+    verhindern lässt; sie darf nicht wegoptimiert werden."""
     with pytest.raises(GitterFehlt) as fehler:
-        pruefe_transformationsweg("EPSG:31287", "EPSG:4326")
-    assert "benutzt kein Transformationsgitter" in str(fehler.value)
+        baue_kette("EPSG:31287", "EPSG:4326")
+    # Der Abbruch kommt aus Schritt 1, nicht aus einem direkten Weg zum Ziel.
+    assert "EPSG:31287 → EPSG:4258" in str(fehler.value)
+    assert "4326" not in str(fehler.value)
 
 
-def test_identitaet_wird_ebenfalls_abgewiesen():
-    """Quell- gleich Ziel-CRS ist kein Lenksystemexport, sondern eine Nulltransformation."""
-    with pytest.raises(GitterFehlt, match="kein Transformationsgitter"):
-        pruefe_transformationsweg("EPSG:31287", "EPSG:31287")
+def test_zweiter_schritt_ist_eine_datumsaequivalenz():
+    """ETRS89 → WGS 84 ist kein Rechenschritt, sondern eine erklärte Gleichwertigkeit.
+
+    Dieser Schritt braucht kein Gitter und läuft deshalb auch hier — er ist der
+    einzige Teil der Kette, der ohne die BEV-Datei prüfbar ist."""
+    schritt, transformer = _schritt(ZWISCHEN_CRS, ZIEL_CRS, gitter_pflicht=False)
+    assert "ETRS89 to WGS 84" in schritt.beschreibung
+    assert schritt.gitter == ()
+    # PROJ gibt für diese Äquivalenz eine Unsicherheit von 1 m an.
+    assert schritt.genauigkeit_m == pytest.approx(1.0)
+    # Und sie verschiebt die Koordinaten tatsächlich nicht.
+    lon, lat = transformer.transform(13.0, 47.5)
+    assert (lon, lat) == pytest.approx((13.0, 47.5))
+
+
+def test_bestimmender_schritt_wird_benannt():
+    """Der ungenaueste Schritt begrenzt die Kette und muss im Export stehen."""
+    schritt_grid = Transformationsschritt(
+        von_crs="EPSG:31287",
+        nach_crs="EPSG:4258",
+        beschreibung="… MGI to ETRS89 (8) …",
+        genauigkeit_m=0.05,
+        gitter=(BEV_GITTER,),
+    )
+    schritt_aequivalenz, _ = _schritt(ZWISCHEN_CRS, ZIEL_CRS, gitter_pflicht=False)
+    kette = Transformationskette((schritt_grid, schritt_aequivalenz))
+
+    assert kette.quell_crs == "EPSG:31287"
+    assert kette.ziel_crs.endswith("4326")
+    assert kette.bestimmender_schritt is schritt_aequivalenz
+
+    als_dict = kette.als_dict()
+    assert als_dict["genauigkeit_begrenzt_durch"]["genauigkeit_m"] == pytest.approx(1.0)
+    assert als_dict["schritte"][0]["gitter"] == [BEV_GITTER]
+
+
+def test_ziel_etrs89_bleibt_einstufig():
+    """Wer ETRS89 will, bekommt keinen überflüssigen zweiten Schritt."""
+    with pytest.raises(GitterFehlt) as fehler:
+        baue_kette("EPSG:31287", ZWISCHEN_CRS)
+    assert "EPSG:31287 → EPSG:4258" in str(fehler.value)
 
 
 def test_gemischte_koordinatensysteme_werden_abgewiesen(betrieb):

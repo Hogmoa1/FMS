@@ -1,25 +1,28 @@
-"""Export der Schlaggeometrien für Lenksysteme: MGI → ETRS89 über das BEV-NTv2-Gitter.
+"""Export der Schlaggeometrien für Lenksysteme: MGI → **ETRS89** → WGS 84.
 
-PLAN.md §5 und M2 sind an dieser Stelle eindeutig: Für Lenksysteme wird **über das
-BEV-NTv2-Gitter** transformiert, nicht über einen direkten 7-Parameter-Ansatz. Der
-Unterschied ist keine Feinheit — er liegt im Bereich, in dem sich eine Fahrspur
-sichtbar verschiebt.
+PLAN.md §5 und M2 geben den Weg vor: Für Lenksysteme wird **über das BEV-NTv2-Gitter**
+transformiert, nicht über einen direkten 7-Parameter-Ansatz.
 
-Genau hier liegt die Falle: PROJ transformiert **auch ohne** Gitter. Fehlt die
-Gitterdatei, wählt es stillschweigend eine Helmert-Transformation und liefert Zahlen,
-die plausibel aussehen. Dieses Modul verweigert deshalb den Dienst, statt still
-schlechter zu werden:
+Der Export erzwingt deshalb eine **zweistufige Kette** und baut nie eine direkte
+Verbindung von der Quelle zum Ziel:
 
-* Meldet PROJ auch nur einen Weg als „nicht verfügbar, weil Gitter fehlt", bricht der
-  Export mit :class:`GitterFehlt` ab — samt Name, Bezugsquelle und Ablageort.
-* Der **gewählte** Weg muss selbst ein vorhandenes Gitter benutzen. Diese zweite Prüfung
-  ist die entscheidende: Nach ``EPSG:4326`` vermisst PROJ gar kein Gitter und liefert
-  ungefragt einen Helmert-Weg — eine reine „fehlt etwas?"-Prüfung ließe das durch.
-* ``allow_ballpark=False`` schließt zusätzlich Näherungswege aus.
-* Der verwendete Weg wandert samt Gitternamen und Genauigkeit in den Export.
+1. ``EPSG:31287`` → ``EPSG:4258`` (ETRS89) — **muss** über ein vorhandenes NTv2-Gitter
+   laufen, sonst Abbruch. Hier steckt der eigentliche Datumsübergang.
+2. ``EPSG:4258`` → ``EPSG:4326`` (WGS 84) — die von PROJ geführte Datumsäquivalenz
+   ``ETRS89 to WGS 84 (1)``. Kein Gitter, keine Rechnung, ein Etikettenwechsel.
 
-Ein Export, der einmal ohne Gitter durchgelaufen ist, lässt sich später nicht mehr von
-einem korrekten unterscheiden. Deshalb der harte Abbruch.
+Warum nicht direkt? Weil PROJ für ``EPSG:31287`` → ``EPSG:4326`` einen Helmert-Weg
+anbietet und dabei **kein fehlendes Gitter meldet**. Wer direkt transformiert, bekommt
+klaglos Zahlen, die um den systematischen MGI-Verzug danebenliegen — und nichts an der
+Ausgabe verrät es. Die Zwischenstation ist genau die Stelle, an der sich das verhindern
+lässt.
+
+**Zur Genauigkeit, ohne Schönfärberei.** Schritt 2 trägt eine von PROJ angegebene
+Unsicherheit von 1,0 m; er dominiert damit die Kette. Das entwertet Schritt 1 aber nicht:
+Schritt 1 beseitigt eine *systematische*, örtlich variierende Verzerrung, Schritt 2
+erklärt lediglich zwei Realisierungen für gleichwertig. Die verbleibende Unsicherheit ist
+ein gleichmäßiger Datumsoffset, keine Verzeichnung des Feldstücks. Für die Fahrspur ist
+das ein anderer Fehler als ein Helmert-Restklaffen — siehe ``docs/lenksystem.md``.
 """
 
 from __future__ import annotations
@@ -35,11 +38,11 @@ from hofmanager_at_adapter.import_ama.modell import Betrieb, Geometrie
 #: Von PROJ erwarteter Name des BEV-Transformationsgitters (GIS-Grid 2021).
 BEV_GITTER = "at_bev_AT_GIS_GRID_2021_09_28.tif"
 
-#: Zielsystem für den Lenksystemexport: ETRS89 in geographischen Koordinaten.
-#: ANNAHME: Terminals erwarten geographische Koordinaten. Ob das konkrete Terminal
-#: ETRS89 oder WGS84 verlangt, ist offen — beide fallen in Österreich um Größenordnungen
-#: auseinander, die für ein Lenksystem relevant sind. Siehe ``docs/lenksystem.md``.
-ZIEL_CRS = "EPSG:4258"
+#: Pflichtstation der Kette. Über sie läuft der Datumsübergang mit dem NTv2-Gitter.
+ZWISCHEN_CRS = "EPSG:4258"
+
+#: Standardziel: WGS 84, geographisch. Terminals und GNSS-Empfänger arbeiten darin.
+ZIEL_CRS = "EPSG:4326"
 
 
 class GitterFehlt(Exception):
@@ -47,22 +50,63 @@ class GitterFehlt(Exception):
 
 
 @dataclass(frozen=True)
-class Transformationsweg:
-    """Der tatsächlich verwendete Weg — gehört in jeden Export, der ausgeliefert wird."""
-
-    quell_crs: str
-    ziel_crs: str
+class Transformationsschritt:
+    von_crs: str
+    nach_crs: str
     beschreibung: str
     genauigkeit_m: float | None
-    verwendete_gitter: tuple[str, ...]
+    gitter: tuple[str, ...]
 
     def als_dict(self) -> dict[str, Any]:
         return {
-            "quell_crs": self.quell_crs,
-            "ziel_crs": self.ziel_crs,
+            "von": self.von_crs,
+            "nach": self.nach_crs,
             "operation": self.beschreibung,
             "genauigkeit_m": self.genauigkeit_m,
-            "gitter": list(self.verwendete_gitter),
+            "gitter": list(self.gitter),
+        }
+
+
+@dataclass(frozen=True)
+class Transformationskette:
+    """Der tatsächlich gegangene Weg — gehört in jeden Export, der ausgeliefert wird."""
+
+    schritte: tuple[Transformationsschritt, ...]
+
+    @property
+    def quell_crs(self) -> str:
+        return self.schritte[0].von_crs
+
+    @property
+    def ziel_crs(self) -> str:
+        return self.schritte[-1].nach_crs
+
+    @property
+    def bestimmender_schritt(self) -> Transformationsschritt | None:
+        """Der Schritt mit der größten angegebenen Unsicherheit.
+
+        Er begrenzt, was die Kette insgesamt leisten kann. Ihn zu benennen ist ehrlicher
+        als eine gerechnete Gesamtzahl, die eine Genauigkeit suggeriert, für die es keine
+        gemeinsame Fehlerrechnung gibt.
+        """
+        mit_angabe = [s for s in self.schritte if s.genauigkeit_m is not None]
+        return max(mit_angabe, key=lambda s: s.genauigkeit_m) if mit_angabe else None
+
+    def als_dict(self) -> dict[str, Any]:
+        bestimmend = self.bestimmender_schritt
+        return {
+            "quell_crs": self.quell_crs,
+            "ziel_crs": self.ziel_crs,
+            "schritte": [s.als_dict() for s in self.schritte],
+            "genauigkeit_begrenzt_durch": (
+                {
+                    "schritt": f"{bestimmend.von_crs} → {bestimmend.nach_crs}",
+                    "operation": bestimmend.beschreibung,
+                    "genauigkeit_m": bestimmend.genauigkeit_m,
+                }
+                if bestimmend
+                else None
+            ),
         }
 
 
@@ -102,70 +146,93 @@ def _hinweis_zur_beschaffung(fehlend: list[str]) -> str:
     )
 
 
-def pruefe_transformationsweg(
-    quell_crs: str = "EPSG:31287", ziel_crs: str = ZIEL_CRS
-) -> Transformationsweg:
-    """Stellt sicher, dass tatsächlich über ein NTv2-Gitter transformiert wird.
+def _schritt(
+    von_crs: str, nach_crs: str, *, gitter_pflicht: bool
+) -> tuple[Transformationsschritt, Transformer]:
+    """Baut einen einzelnen Kettenschritt und prüft ihn.
 
-    Zwei Prüfungen, und die zweite ist die wichtigere:
-
-    1. PROJ darf keinen Weg kennen, den es mangels Gitterdatei nicht gehen kann.
-    2. Der **gewählte** Weg muss selbst ein vorhandenes Gitter benutzen.
-
-    Punkt 2 ist nicht redundant. Für manche Ziel-CRS — ``EPSG:4326`` etwa — meldet PROJ
-    gar kein fehlendes Gitter und liefert klaglos einen Helmert-Weg. Eine Prüfung, die
-    nur auf fehlende Gitter schaut, ließe genau diesen Fall durch, und der Export sähe
-    aus wie jeder andere.
+    ``gitter_pflicht=True`` gilt für den Datumsübergang: Dort ist ein gitterloser Weg
+    unzulässig, auch wenn PROJ ihn klaglos anbietet.
     """
-    gruppe = TransformerGroup(quell_crs, ziel_crs, always_xy=True, allow_ballpark=False)
+    gruppe = TransformerGroup(von_crs, nach_crs, always_xy=True, allow_ballpark=False)
     fehlend = _fehlende_gitter(gruppe)
 
-    if fehlend:
+    if gitter_pflicht and fehlend:
         raise GitterFehlt(
-            "Der genaueste Transformationsweg ist nicht verfügbar, weil folgende "
-            f"Gitterdatei(en) fehlen: {', '.join(fehlend)}.\n"
-            "Ohne sie würde PROJ auf eine Helmert-Transformation ausweichen — für ein "
-            "Lenksystem nicht zulässig (PLAN.md §5).\n" + _hinweis_zur_beschaffung(fehlend)
+            f"Schritt {von_crs} → {nach_crs}: Der genaueste Weg ist nicht verfügbar, weil "
+            f"folgende Gitterdatei(en) fehlen: {', '.join(fehlend)}.\n"
+            "Ohne sie würde PROJ auf eine Helmert-Transformation ausweichen — für einen "
+            "Lenksystemexport nicht zulässig (PLAN.md §5).\n" + _hinweis_zur_beschaffung(fehlend)
         )
 
     if not gruppe.transformers:
         raise GitterFehlt(
-            f"PROJ kennt keinen zulässigen Weg von {quell_crs} nach {ziel_crs} "
+            f"PROJ kennt keinen zulässigen Weg von {von_crs} nach {nach_crs} "
             "(Näherungswege sind ausgeschlossen)."
         )
 
     beste = gruppe.transformers[0]
     gitter = _verwendete_gitter(beste)
-    if not gitter:
+
+    if gitter_pflicht and not gitter:
         raise GitterFehlt(
-            f"Der von PROJ gewählte Weg von {quell_crs} nach {ziel_crs} benutzt kein "
-            f"Transformationsgitter, sondern: {beste.description}.\n"
-            "Für einen Lenksystemexport ist das nicht zulässig (PLAN.md §5) — die "
-            "Abweichung eines Helmert-Ansatzes liegt in der Größenordnung, in der sich "
-            "eine Fahrspur sichtbar verschiebt.\n"
-            f"Hinweis: Nach {ZIEL_CRS} (ETRS89) führt der gitterbasierte Weg; nach "
-            "EPSG:4326 (WGS 84) meldet PROJ kein fehlendes Gitter und weicht still aus.\n"
-            + _hinweis_zur_beschaffung(fehlend)
+            f"Schritt {von_crs} → {nach_crs} benutzt kein Transformationsgitter, sondern: "
+            f"{beste.description}.\n"
+            "Für den Datumsübergang ist das nicht zulässig (PLAN.md §5) — die Abweichung "
+            "eines Helmert-Ansatzes liegt in der Größenordnung, in der sich eine Fahrspur "
+            "sichtbar verschiebt.\n" + _hinweis_zur_beschaffung(fehlend)
         )
 
-    return Transformationsweg(
-        quell_crs=CRS.from_user_input(quell_crs).to_string(),
-        ziel_crs=CRS.from_user_input(ziel_crs).to_string(),
+    schritt = Transformationsschritt(
+        von_crs=CRS.from_user_input(von_crs).to_string(),
+        nach_crs=CRS.from_user_input(nach_crs).to_string(),
         beschreibung=beste.description,
-        genauigkeit_m=beste.accuracy if beste.accuracy and beste.accuracy >= 0 else None,
-        verwendete_gitter=gitter,
+        genauigkeit_m=beste.accuracy
+        if beste.accuracy is not None and beste.accuracy >= 0
+        else None,
+        gitter=gitter,
     )
+    transformer = Transformer.from_crs(von_crs, nach_crs, always_xy=True, allow_ballpark=False)
+    return schritt, transformer
+
+
+def baue_kette(
+    quell_crs: str, ziel_crs: str = ZIEL_CRS
+) -> tuple[Transformationskette, list[Transformer]]:
+    """Baut die Kette Quelle → ETRS89 → Ziel.
+
+    Es wird **nie** direkt von der Quelle zum Ziel transformiert, auch wenn PROJ das
+    anbietet. Ist das Ziel bereits ETRS89, bleibt es bei einem Schritt.
+    """
+    zwischen = CRS.from_user_input(ZWISCHEN_CRS)
+    ziel = CRS.from_user_input(ziel_crs)
+
+    schritt1, transformer1 = _schritt(quell_crs, ZWISCHEN_CRS, gitter_pflicht=True)
+    if ziel == zwischen:
+        return Transformationskette((schritt1,)), [transformer1]
+
+    schritt2, transformer2 = _schritt(ZWISCHEN_CRS, ziel_crs, gitter_pflicht=False)
+    return Transformationskette((schritt1, schritt2)), [transformer1, transformer2]
+
+
+def pruefe_transformationsweg(
+    quell_crs: str = "EPSG:31287", ziel_crs: str = ZIEL_CRS
+) -> Transformationskette:
+    """Prüft die Kette, ohne zu transformieren. Wirft :class:`GitterFehlt`, wenn sie nicht trägt."""
+    kette, _ = baue_kette(quell_crs, ziel_crs)
+    return kette
 
 
 def _transformiere_ring(
-    ring: tuple[tuple[float, float], ...], transformer: Transformer
+    ring: tuple[tuple[float, float], ...], transformer: list[Transformer]
 ) -> list[list[float]]:
     x, y = zip(*ring, strict=True)
-    lon, lat = transformer.transform(x, y)
-    return [[round(a, 9), round(b, 9)] for a, b in zip(lon, lat, strict=True)]
+    for schritt in transformer:
+        x, y = schritt.transform(x, y)
+    return [[round(a, 9), round(b, 9)] for a, b in zip(x, y, strict=True)]
 
 
-def _als_geojson_geometrie(geometrie: Geometrie, transformer: Transformer) -> dict[str, Any]:
+def _als_geojson_geometrie(geometrie: Geometrie, transformer: list[Transformer]) -> dict[str, Any]:
     if geometrie.ist_punkt:
         return {
             "type": "Point",
@@ -182,7 +249,7 @@ def exportiere(
     ziel_crs: str = ZIEL_CRS,
     nur_feldstuecke: bool = False,
 ) -> dict[str, Any]:
-    """Erzeugt eine GeoJSON-FeatureCollection in ETRS89.
+    """Erzeugt eine GeoJSON-FeatureCollection, standardmäßig in WGS 84.
 
     ``nur_feldstuecke=True`` liefert Außengrenzen statt Einzelschläge — für die Fahrspur
     ist meist die Feldstücksgrenze die maßgebliche Kontur.
@@ -192,8 +259,7 @@ def exportiere(
     Gegenseite und wird hier nicht geraten (``docs/lenksystem.md``).
     """
     quell_crs = _einheitliches_quell_crs(betrieb)
-    weg = pruefe_transformationsweg(quell_crs, ziel_crs)
-    transformer = Transformer.from_crs(quell_crs, ziel_crs, always_xy=True, allow_ballpark=False)
+    kette, transformer = baue_kette(quell_crs, ziel_crs)
 
     features: list[dict[str, Any]] = []
     for feldstueck in betrieb.feldstuecke:
@@ -240,7 +306,7 @@ def exportiere(
         # rekonstruieren müssen, wie die Koordinaten entstanden sind.
         "hofmanager_at_adapter": {
             "zweck": "Lenksystem",
-            "transformation": weg.als_dict(),
+            "transformation": kette.als_dict(),
             "hinweis": (
                 "Erinnerungs- und Arbeitshilfe, keine Vermessungsleistung. Vor dem "
                 "Einsatz am Terminal gegen eine bekannte Referenz prüfen."
